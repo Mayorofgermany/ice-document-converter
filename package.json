@@ -1,0 +1,31 @@
+{
+  "name": "ice",
+  "version": "1.0.0",
+  "description": "ICE document converter",
+  "author": "You",
+  "main": "main.bundle.js",
+  "scripts": {
+    "start": "npm run bundle && electron .",
+    "win": "npm run bundle && electron-builder --win nsis portable --config electron-builder.config.js",
+    "test": "node test.js",
+    "mac": "npm run bundle && electron-builder --mac dmg --config electron-builder.config.js",
+    "linux": "npm run bundle && electron-builder --linux AppImage --config electron-builder.config.js",
+    "bundle": "esbuild main.js --bundle --platform=node --target=node20 --outfile=main.bundle.js --external:electron --external:tesseract.js --external:pdfjs-dist --external:@tesseract.js-data/eng --log-level=warning"
+  },
+  "dependencies": {
+    "tesseract.js": "^5.1.1",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "pdfjs-dist": "3.11.174"
+  },
+  "devDependencies": {
+    "docx": "^8.5.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.24.0",
+    "jszip": "^3.10.1",
+    "mammoth": "^1.8.0",
+    "pptxgenjs": "^3.12.0",
+    "word-extractor": "^1.0.4",
+    "xlsx": "^0.18.5"
+  }
+}
