@@ -48,7 +48,8 @@ const base = {
     "node_modules/tesseract.js-core/**/*",
     "node_modules/@tesseract.js-data/**/*",
     "node_modules/pdfjs-dist/**/*"
-  ]
+  ],
+  "npmRebuild": false
 };
 
 function dependencyDirs() {
@@ -61,6 +62,7 @@ function dependencyDirs() {
     }
   };
   const walk = (name, from) => {
+    if (name === "canvas") return;   // optional native add-on of pdfjs-dist; not needed here
     const p = find(name, from);
     if (!p || seen.has(p)) return;
     seen.add(p);
@@ -73,5 +75,5 @@ function dependencyDirs() {
 }
 const dirs = dependencyDirs();
 console.log("ICE packaging: including " + dirs.length + " dependency folders");
-base.files = [...base.files, ...dirs.map((d) => d + "/**/*"), "!node_modules/pdfjs-dist/legacy/**", "!node_modules/pdfjs-dist/web/**"];
+base.files = [...base.files, ...dirs.map((d) => d + "/**/*"), "!node_modules/pdfjs-dist/legacy/**", "!node_modules/pdfjs-dist/web/**", "!node_modules/canvas/**"];
 module.exports = base;
