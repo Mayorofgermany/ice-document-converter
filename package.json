@@ -6,11 +6,12 @@
   "main": "main.bundle.js",
   "scripts": {
     "start": "npm run bundle && electron .",
-    "win": "npm run bundle && electron-builder --win nsis portable --publish never --config electron-builder.config.js",
+    "win": "npm run bundle && npm run vendor && electron-builder --win nsis portable --publish never --config electron-builder.config.js",
     "test": "node test.js",
-    "mac": "npm run bundle && electron-builder --mac dmg --publish never --config electron-builder.config.js",
-    "linux": "npm run bundle && electron-builder --linux AppImage --publish never --config electron-builder.config.js",
-    "bundle": "esbuild main.js --bundle --platform=node --target=node20 --outfile=main.bundle.js --external:electron --external:tesseract.js --external:pdfjs-dist --external:@tesseract.js-data/eng --log-level=warning"
+    "mac": "npm run bundle && npm run vendor && electron-builder --mac dmg --publish never --config electron-builder.config.js",
+    "linux": "npm run bundle && npm run vendor && electron-builder --linux AppImage --publish never --config electron-builder.config.js",
+    "bundle": "esbuild main.js --bundle --platform=node --target=node20 --outfile=main.bundle.js --external:electron --external:tesseract.js --external:pdfjs-dist --external:@tesseract.js-data/eng --log-level=warning",
+    "vendor": "node prep-vendor.js"
   },
   "dependencies": {
     "tesseract.js": "^5.1.1",

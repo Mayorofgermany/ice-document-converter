@@ -3,6 +3,7 @@ const path = require("path"), fs = require("fs"), os = require("os"), { spawn } 
 const { pathToFileURL } = require("url");
 const L = require("./lib");
 // Files that must be real files on disk (not inside app.asar) live in app.asar.unpacked
+const vreq = () => (app.isPackaged ? require("module").createRequire(path.join(process.resourcesPath, "vendor", "x.js")) : require);   // PDF reader + text recognition live in resources/vendor
 const unpacked = (p) => p.replace(/app\.asar([\\/])/, "app.asar.unpacked$1");
 const EXT = { docx: ".docx", xlsx: ".xlsx", pptx: ".pptx", accdb: ".accdb", pdf: ".pdf", png: ".png", jpg: ".jpg", webp: ".webp", bmp: ".bmp" };
 const COLORS = { docx: "2B579A", xlsx: "1D7B45", pptx: "B83A1B", accdb: "A4373A", pdf: "C62828" };
@@ -40,9 +41,9 @@ const IMG = { ".png": "png", ".jpg": "jpg", ".jpeg": "jpg", ".gif": "gif", ".bmp
 let ocrWorker = null;
 async function ocr(buf) {
   if (!ocrWorker) {
-    const { createWorker } = require("tesseract.js");
-    const langPath = unpacked(path.join(path.dirname(require.resolve("@tesseract.js-data/eng/package.json")), "4.0.0_best_int"));
-    const workerPath = unpacked(require.resolve("tesseract.js/src/worker-script/node/index.js"));
+    const { createWorker } = vreq()("tesseract.js");
+    const langPath = unpacked(path.join(path.dirname(vreq().resolve("@tesseract.js-data/eng/package.json")), "4.0.0_best_int"));
+    const workerPath = unpacked(vreq().resolve("tesseract.js/src/worker-script/node/index.js"));
     ocrWorker = await createWorker("eng", 1, { workerPath, langPath, cacheMethod: "none", gzip: true });
   }
   return (await ocrWorker.recognize(buf)).data.text || "";
@@ -52,7 +53,7 @@ async function imageBlocks(file, ext) {
   return IMG[ext] ? [{ t: "img", type: IMG[ext], data: buf }, ...blocks] : blocks;
 }
 async function pdfHost() {
-  const pdfDir = unpacked(path.join(path.dirname(require.resolve("pdfjs-dist/package.json")), "build"));
+  const pdfDir = unpacked(path.join(path.dirname(vreq().resolve("pdfjs-dist/package.json")), "build"));
   for (const f of ["pdf.js", "pdf.worker.js"]) if (!fs.existsSync(path.join(pdfDir, f))) throw new Error("PDF reader files are missing from the app: " + path.join(pdfDir, f));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dc-")), page = path.join(dir, "host.html"), u = (f) => pathToFileURL(f).href;
   fs.writeFileSync(page, require("./hostsrc")(u(path.join(pdfDir, "pdf.js")), u(path.join(pdfDir, "pdf.worker.js")), u(path.join(pdfDir, "..", "cmaps")) + "/"));
@@ -454,7 +455,7 @@ app.whenReady().then(async () => {
   const argv = process.argv.slice(app.isPackaged ? 1 : 2);
   if (argv.includes("--selfcheck")) {            // ICE.exe --selfcheck : shows which parts are installed
     const mods = ["tesseract.js", "pdfjs-dist/package.json", "@tesseract.js-data/eng/package.json"];   // the other libraries are built into main.bundle.js
-    const lines = mods.map((n) => { try { require.resolve(n); return "OK        " + n; } catch (e) { return "MISSING   " + n; } });
+    const lines = mods.map((n) => { try { vreq().resolve(n); return "OK        " + n; } catch (e) { return "MISSING   " + n; } });
     await dialog.showMessageBox({ title: "ICE installation check", message: "Installation check", detail: lines.join("\n") });
     app.exit(0); return;
   }
